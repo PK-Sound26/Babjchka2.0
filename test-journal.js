@@ -32,15 +32,18 @@
       var payload = { id: s.current, title: d.event, responsible: d.person, from: dates.from, to: dates.to, location: d.where, items: items };
       var last = s.entries.filter(function (x) { return x.entityId === s.current; }).slice(-1)[0];
       if (!last || JSON.stringify(last.payload) !== JSON.stringify(payload)) {
-        s.entries.push({ source: 'babochka', kind: 'request.saved', entityId: s.current,
-          version: last ? last.version + 1 : 1, time: new Date().toISOString(), payload: payload });
+        last = { source: 'babochka', kind: 'request.saved', entityId: s.current,
+          version: last ? last.version + 1 : 1, time: new Date().toISOString(), payload: payload };
+        s.entries.push(last);
       }
-      status(save(s) ? 'Версия записана в локальный тестовый журнал.' : 'Не удалось сохранить журнал на устройстве.');
+      if (!save(s)) { status('Не удалось сохранить журнал на устройстве.'); return; }
+      status('Версия записана на устройстве.');
+      if (root.GoogleJournal) root.GoogleJournal.submit(last);
     } catch (e) { status('Не удалось записать журнал. DOCX подготовлен.'); }
   }
   function mount(host) {
     var note = document.createElement('p'); note.id = 'test-journal-status'; note.className = 'hint';
-    note.textContent = 'После скачивания DOCX версия сохраняется в локальный тестовый журнал.';
+    note.textContent = 'После скачивания DOCX версия сохраняется на устройстве. При подключённом Google запись также передаётся в тестовый журнал.';
     note.setAttribute('role','status'); host.appendChild(note);
     var button = document.createElement('button'); button.type = 'button'; button.className = 'ghost';
     button.textContent = 'Скачать последнюю запись журнала';
@@ -52,6 +55,7 @@
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); },4000);
     };
     host.appendChild(button);
+    if (root.GoogleJournal) root.GoogleJournal.mount(host);
   }
   root.BabochkaExchange = { recordTest: recordTest, newDraft: newDraft, mount: mount };
 })(window);

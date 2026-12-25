@@ -1,7 +1,7 @@
 var PREFIX = 'babochka-test-pwa-';
-var CACHE = PREFIX + 'v1';
+var CACHE = PREFIX + 'v2';
 var ROOT = new URL('./', self.location.href);
-var FILES = ['./','index.html','style.css','app.js','test-journal.js','engine.js','sections.js',
+var FILES = ['./','index.html','style.css','app.js','google-journal.js','test-journal.js','engine.js','sections.js',
   'docx-export.js','catalog-snapshot.js','vendor/docx.iife.js','manifest.webmanifest',
   'icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
