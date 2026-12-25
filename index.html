@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бабочка Тест</title>
+<meta name="theme-color" content="#805600">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Бабочка Тест">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app">
+  <p style="margin:0;padding:10px 16px;background:#fff0c9;color:#654600;font-weight:600">Тестовая Бабочка · Рабочий каталог только для чтения</p>
+  <header class="top">
+    <div class="top-row">
+      <h1 class="sr">Бабочка</h1>
+      <button id="btn-new" class="ghost" type="button">Новая</button>
+      <button id="btn-help" class="ghost help-btn" type="button" aria-label="Справка" title="Справка">?</button>
+      <button id="btn-presets" class="ghost" type="button">Пресеты</button>
+    </div>
+    <p id="catalog-status" class="status" role="status">Загружаю каталог…</p>
+  </header>
+
+  <main id="view-input">
+    <section class="card" aria-labelledby="h-event">
+      <h2 id="h-event">Мероприятие</h2>
+      <label class="field"><span>Мероприятие, локация</span>
+        <input id="f-event" type="text" autocomplete="off" enterkeyhint="next"></label>
+      <label class="chk-ec"><input id="f-where" type="checkbox"><span><b>ЕС</b> — работа на канале (сначала берём с канала, остальное со склада)</span></label>
+      <label class="field"><span>Ответственный</span>
+        <input id="f-person" type="text" autocomplete="off" enterkeyhint="next"></label>
+      <div class="two">
+        <label class="field"><span>Дата получения</span><input id="f-from" type="date"></label>
+        <label class="field"><span>Дата возврата</span><input id="f-to" type="date"></label>
+      </div>
+    </section>
+    <div id="sections"></div>
+  </main>
+
+  <main id="view-review" hidden>
+    <button id="btn-back" class="ghost back" type="button">← Назад к вводу</button>
+    <div id="review"></div>
+  </main>
+
+  <div id="bar" class="bar">
+    <div class="bar-text" id="bar-text">Позиций: 0</div>
+    <button id="btn-open" class="primary" type="button">Показать заявку</button>
+  </div>
+</div>
+
+<div id="confirm" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Начать новую заявку?</h2>
+    <p>Всё введённое будет очищено.</p>
+    <div class="modal-actions">
+      <button id="confirm-no" class="ghost" type="button">Отмена</button>
+      <button id="confirm-yes" class="primary" type="button">Очистить</button>
+    </div>
+  </div>
+</div>
+
+<div id="help" class="modal" hidden>
+  <div class="modal-box help-box" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <h2 id="help-title">Справка</h2>
+    <details open><summary>Как сделать заявку</summary>
+      <ol>
+        <li>Заполните «Мероприятие», «Ответственный» и даты. Если работа на канале ЕС, проверьте галку «ЕС» (она ставится сама, когда в названии есть слово «ЕС»).</li>
+        <li>Откройте нужные разделы и выберите позиции кнопками «+» и «−» или впишите число. Любую позицию каталога можно найти в разделе «Прочее» по названию.</li>
+        <li>Нажмите «Показать заявку» внизу и проверьте список.</li>
+        <li>Отправьте заявку: «Отправить файл Word…» (на телефоне), «Скачать .docx» или «Скопировать текстом».</li>
+      </ol>
+      <p>Имя файла собирается само: дата получения, мероприятие, ответственный. Всё введённое сохраняется на устройстве, пока вы не нажмёте «Новая».</p>
+    </details>
+    <details><summary>Галка «ЕС»: работа на канале</summary>
+      <p>Склад и канал ЕС хранят часть оборудования раздельно. Галка говорит приложению, где проходит работа, и от этого зависит, откуда берутся позиции:</p>
+      <ul>
+        <li><b>Без галки</b> (выезд): сначала берётся со склада, недостающее добирается с канала.</li>
+        <li><b>С галкой «ЕС»</b>: сначала берётся с канала, недостающее добирается со склада. Например, 12 микрофонов C451B: 10 с канала и 2 со склада.</li>
+      </ul>
+      <p>Галка ставится сама, как только в названии мероприятия появляется отдельное слово «ЕС» (например, «Малый зал ЕС»). Если поставилась зря, снимите её. После правки названия она сама не снимается. В заявке пишется строка «Место работы»: «ЕС (на канале)» или «Выезд». Кнопка «Новая» снимает галку.</p>
+    </details>
+    <details><summary>Что добавляется автоматически</summary>
+      <p>Такие позиции подсвечены, под названием написано «✓ уже добавлено автоматически». <b>Брать их дополнительно не нужно.</b> Если нужно больше, нажмите «+».</p>
+      <ul>
+        <li><b>АС и сабвуферы</b> (QSC KLA12-Top, KLA181-Sub, TurboSound B-18DP-Sub, NuQ-12 DP-Top) берутся только парами: 2, 4, 6…</li>
+        <li><b>Powercon, PowerLink</b>: если выбрана любая из этих АС.</li>
+        <li><b>Усилитель Lab Gruppen FP-2400Q</b>: 1 на каждые 4 монитора TFM-212.</li>
+        <li><b>Коврик</b>: к каждой барабанной установке.</li>
+        <li><b>Рэк Sennheiser со сплиттером (№4, №5, 4B + 4A)</b>: под выбранным рэком приложение спрашивает про внешние антенны. «Нужны»: 2 антенны A 2003-UHF, 2 провода BNC, 1 планка. «Без внешних антенн»: ничего не добавляется. Если выбраны оба рэка №4 и №5, ещё 2 BNC-перемычки между сплиттерами.</li>
+        <li><b>Рэк IEM №8 или №9</b> (с комбайнером): под выбранным рэком вопрос про внешнюю антенну. «Нужна»: по 1 антенне A 2003-UHF на каждый рэк.</li>
+        <li><b>Рэк Shure ULXD</b> (№10, №11, №14): 2 антенны Shure, 2 провода BNC, 1 планка. Антенны выбираются в вопросе под выбранным рэком: активные, пассивные или «Без внешних антенн» (тогда работаете на полуволновых и ничего не добавляется).</li>
+        <li><b>Боди-паки</b>: приложение спрашивает, что подключаете. «Микрофон DPA»: адаптер MicroDot (miniJack для Sennheiser, TA4F для Shure). «Гарнитура»: ничего. «Инструмент»: кабель Jack – miniJack (пока только для Sennheiser).</li>
+        <li><b>Батарейки АА</b>: 2 на каждый передатчик. <b>ААА</b>: 2 на каждый Behringer P2. <b>Тейп</b>: 1 комплект всегда. При работе на канале (галка «ЕС») батарейки и тейп не добавляются: на канале они свои.</li>
+      </ul>
+      <p>Если автоматически добавляется одна и та же позиция по разным причинам (например, антенны к рэку Sennheiser и к IEM), количества складываются.</p>
+    </details>
+    <details><summary>Предупреждения</summary>
+      <ul>
+        <li><b>«Не хватает»</b>: выбрано больше, чем есть на складе и на канале. В заявке это попадёт в примечание.</li>
+        <li><b>«Проверьте ввод»</b>: например, радиомикрофонов больше, чем приёмников в выбранных рэках. Предупреждения про лишние приёмники нет: брать меньше рэка можно.</li>
+        <li><b>«Проверить занятость»</b>: позиция берётся с канала, нужно уточнить, свободна ли она (при работе на канале это касается почти всего, что там есть).</li>
+      </ul>
+    </details>
+    <details><summary>Пресеты</summary>
+      <p>Пресет запоминает выбор позиций и количеств, чтобы не набирать типовую заявку заново. Название мероприятия, даты и ответственный в пресет не входят.</p>
+      <ul>
+        <li>Выберите позиции, нажмите «Пресеты», впишите название и «Сохранить».</li>
+        <li>«Загрузить» подставляет пресет. Если у вас уже что-то выбрано, приложение спросит «Заменить?».</li>
+        <li>✕ удаляет пресет (с подтверждением).</li>
+        <li>Пресеты хранятся только на этом устройстве. Чтобы перенести на другое, нажмите «Сохранить в файл», отправьте файл себе и на другом устройстве нажмите «Загрузить из файла».</li>
+        <li>Если очистить данные сайта или удалить приложение, пресеты пропадут. Файл-копия защитит от этого.</li>
+      </ul>
+    </details>
+    <details><summary>Кнопки вверху</summary>
+      <ul>
+        <li><b>Новая</b> (слева): очищает мероприятие, даты, выбор позиций и галку «ЕС». «Ответственный» остаётся.</li>
+        <li><b>?</b> (по центру): эта справка.</li>
+        <li><b>Пресеты</b> (справа): сохранить и загрузить типовой выбор.</li>
+      </ul>
+    </details>
+    <details><summary>Если что-то не так</summary>
+      <ul>
+        <li>«Нет связи с таблицей… встроенный каталог»: нет интернета или таблица недоступна. Приложение работает по сохранённому каталогу, остатки могут отличаться. Позже закройте приложение и откройте заново.</li>
+        <li>«Каталог изменился»: на складе переименовали позицию, на которую опирается правило. Заявку можно составлять, но автоматику стоит перепроверить и сообщить об этом тому, кто ведёт приложение.</li>
+        <li>В приложении нет нужной позиции: попросите завсклада добавить её в каталог.</li>
+      </ul>
+    </details>
+    <p class="small" style="text-align:center;margin:12px 0 0">Бабочка · версия 29 · 14.12.2026</p>
+    <div class="modal-actions"><button id="help-close" class="primary" type="button">Закрыть</button></div>
+  </div>
+</div>
+
+<div id="presets" class="modal" hidden>
+  <div class="modal-box presets-box" role="dialog" aria-modal="true" aria-labelledby="pre-title">
+    <h2 id="pre-title">Пресеты</h2>
+    <p class="hint">Сохраняется выбор позиций и количеств (без названия, дат и ответственного). Пресеты хранятся только на этом устройстве.</p>
+    <div class="pre-save">
+      <input id="pre-name" type="text" autocomplete="off" placeholder="Название пресета" maxlength="60">
+      <button id="pre-save" class="primary" type="button">Сохранить</button>
+    </div>
+    <div id="pre-msg" class="pre-msg" role="status" hidden></div>
+    <div id="pre-list" class="pre-list"></div>
+    <div class="pre-files">
+      <button id="pre-export" class="ghost" type="button">Сохранить в файл</button>
+      <label class="ghost pre-import">Загрузить из файла<input id="pre-import" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="modal-actions"><button id="pre-close" class="primary" type="button">Закрыть</button></div>
+  </div>
+</div>
+
+<script src="vendor/docx.iife.js"></script>
+<script src="catalog-snapshot.js"></script>
+<script src="sections.js"></script>
+<script src="engine.js"></script>
+<script src="docx-export.js"></script>
+<script src="test-journal.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
